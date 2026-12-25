@@ -19,6 +19,15 @@ if (line.length < 1 || line.length > MAX_ENTRY_CHARS || !line.trim()) {
   );
 }
 
+// The gate reads one line of plain text: keep it single-line, with no
+// edge whitespace, links, or control characters sneaking into the file.
+if (/[\r\n]/.test(line) || line !== line.trim()) {
+  throw new Error("entry line must be one line with no edge whitespace");
+}
+if (/https?:\/\//i.test(line) || /[\u0000-\u001f\u007f]/.test(line)) {
+  throw new Error("entry line must be plain text with no links");
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", line + "\n", "utf8");
 console.log(`entry: ${line.length} characters`);
